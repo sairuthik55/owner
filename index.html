@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Admin — EcoCoco Orders</title>
+<style>
+:root {
+  --accent: #2ebd8f;
+  --accent-hover: #25a97f;
+  --bg: #f7fafb;
+  --card-bg: #ffffff;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --shadow: 0 4px 12px rgba(2, 6, 23, 0.06);
+  --radius: 10px;
+  --text: #0f172a;
+}
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --card-bg: #1e293b;
+  --text: #010407;
+  --muted: #fcfcfc;
+  --border: #334155;
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+* { box-sizing: border-box; }
+body {
+  font-family: Inter, system-ui, Arial;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.3s, color 0.3s;
+}
+header {
+  padding: 16px 24px;
+  background: linear-gradient(90deg, #ecffef, #f0f9ff);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+[data-theme="dark"] header {
+  background: linear-gradient(90deg, #0f172a, #1e293b);
+  border-color: var(--border);
+}
+.header-title {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.container {
+  max-width: 1100px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+input, select {
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text);
+}
+.btn {
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  border: none;
+  cursor: pointer;
+  background: #e2e8f0;
+  color: var(--text);
+  transition: background 0.2s, transform 0.1s;
+}
+.btn:hover { background: #cbd5e1; transform: translateY(-1px); }
+.btn.primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.danger {
+  background: #ef4444;
+  color: #fff;
+}
+.btn.danger:hover { background: #dc2626; }
+.card {
+  background: var(--card-bg);
+  padding: 16px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: background 0.3s, color 0.3s;
+}
+.list {
+  max-height: 68vh;
+  overflow-y: auto;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.2s;
+}
+.row:hover { background: rgba(46, 189, 143, 0.06); }
+.thumb {
+  width: 72px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--border);
+}
+.small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.detail img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+.theme-toggle {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: var(--muted);
+}
+.theme-toggle:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-title">Admin Console — EcoCoco</div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <button id="themeToggle" class="theme-toggle" title="Toggle dark mode">🌙</button>
+    <button id="signInBtn" class="btn primary">Sign in with Google</button>
+    <span id="userInfo" class="small">Not signed in</span>
+  </div>
+</header>
+
+<div class="container">
+  <div class="controls">
+    <input id="search" placeholder="Search order id / name / phone / city" />
+    <select id="filter">
+      <option value="">All statuses</option>
+      <option value="pending_payment">Pending payment</option>
+      <option value="confirmed_cod">Confirmed (COD)</option>
+      <option value="paid">Paid</option>
+      <option value="shipped">Shipped</option>
+      <option value="rejected">Rejected</option>
+    </select>
+    <button id="exportBtn" class="btn">Export CSV</button>
+    <div style="margin-left:auto" class="small">Admin access required.</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong>Orders (real-time)</strong>
+        <div class="small" id="counts">—</div>
+      </div>
+      <div class="list" id="ordersList"><div class="small">Loading…</div></div>
+    </div>
+
+    <div class="card">
+      <strong>Selected order</strong>
+      <div id="detail" style="margin-top:10px"><div class="small">Select an order</div></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+import { getFirestore, collection, query, orderBy, onSnapshot, updateDoc, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBp2OlhOi8LD_s4bXrG_ynwvAo03CT7GDo",
+  authDomain: "ecococo.firebaseapp.com",
+  projectId: "ecococo",
+  storageBucket: "ecococo.appspot.com",
+  messagingSenderId: "138194091561",
+  appId: "1:138194091561:web:8a91118321e12d73ef6638",
+  measurementId: "G-H4Y86XQX4L"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const signInBtn = document.getElementById('signInBtn');
+const userInfo = document.getElementById('userInfo');
+const ordersList = document.getElementById('ordersList');
+const detail = document.getElementById('detail');
+const counts = document.getElementById('counts');
+
+let currentUser = null;
+let ordersSnapshot = [];
+
+/* Sign in/out */
+signInBtn.addEventListener('click', async ()=>{
+  if(currentUser){ await signOut(auth); return; }
+  const provider = new GoogleAuthProvider();
+  try{ await signInWithPopup(auth, provider); } catch(e){ alert('Sign-in failed: '+e.message); }
+});
+
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+  if(user){ 
+    userInfo.textContent = user.displayName || user.email; 
+    signInBtn.textContent = 'Sign out'; 
+    startOrdersListener(); 
+  } else { 
+    userInfo.textContent = 'Not signed in'; 
+    signInBtn.textContent = 'Sign in with Google'; 
+    stopOrdersListener(); 
+    ordersList.innerHTML = '<div class="small">Sign in to see orders</div>'; 
+    detail.innerHTML = '<div class="small">Select an order</div>'; 
+    counts.textContent = '—'; 
+  }
+});
+
+/* Firestore real-time listener */
+let unsub = null;
+function startOrdersListener(){
+  if(unsub) return;
+  const q = query(collection(db, 'orders'), orderBy('createdAt','desc'));
+  unsub = onSnapshot(q, snap => {
+    const arr = [];
+    snap.forEach(s => { const d = s.data(); d.__docId = s.id; arr.push(d); });
+    ordersSnapshot = arr;
+    renderOrders();
+  }, err => {
+    console.error('Snapshot error', err);
+    ordersList.innerHTML = '<div class="small">Failed to load orders</div>';
+  });
+}
+function stopOrdersListener(){ if(unsub){ unsub(); unsub = null; } }
+
+/* Render orders */
+function renderOrders(){
+  ordersList.innerHTML = '';
+  const filter = document.getElementById('filter').value;
+  const qText = (document.getElementById('search').value || '').toLowerCase();
+  let shown = 0;
+  ordersSnapshot.forEach(o=>{
+    if(filter && o.status !== filter) return;
+    const hay = `${o.id||''} ${o.delivery?.name||''} ${o.delivery?.phone||''} ${o.delivery?.city||''}`.toLowerCase();
+    if(qText && !hay.includes(qText)) return;
+
+    const row = document.createElement('div'); 
+    row.className='row';
+    const left = document.createElement('div'); 
+    left.style.display='flex'; 
+    left.style.gap='8px'; 
+    left.style.alignItems='center';
+    const img = document.createElement('img'); 
+    img.className='thumb'; 
+    img.alt='screenshot';
+    img.src = o.paymentScreenshotUrl || 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="140"><rect width="100%" height="100%" fill="#f3f4f6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#94a3b8" font-size="12">no image</text></svg>');
+    const meta = document.createElement('div'); 
+    meta.innerHTML = `<div style="font-weight:700">${o.id || ''} • ${o.paymentMethod||''}</div><div class="small">${o.delivery?.name||''} • ${o.delivery?.phone||''}</div><div class="small">${o.delivery?.city||''} • ${o.status||''}</div>`;
+    left.append(img, meta);
+
+    const actions = document.createElement('div');
+    const viewBtn = document.createElement('button'); viewBtn.className='btn'; viewBtn.textContent='View'; viewBtn.onclick = ()=> showDetail(o.__docId);
+    const markPaid = document.createElement('button'); markPaid.className='btn'; markPaid.textContent='Paid'; markPaid.onclick = ()=> updateStatus(o.__docId,'paid');
+    const markShipped = document.createElement('button'); markShipped.className='btn'; markShipped.textContent='Shipped'; markShipped.onclick = ()=> updateStatus(o.__docId,'shipped');
+    const reject = document.createElement('button'); reject.className='btn'; reject.textContent='Reject'; reject.onclick = ()=> updateStatus(o.__docId,'rejected');
+    const clearBtn = document.createElement('button'); clearBtn.className='btn danger'; clearBtn.textContent='Clear'; clearBtn.onclick = ()=> deleteOrder(o.__docId);
+    actions.append(viewBtn, markPaid, markShipped, reject, clearBtn);
+
+    row.append(left, actions);
+    ordersList.appendChild(row);
+    shown++;
+  });
+  counts.textContent = `${shown} orders`;
+}
+
+/* Show order details */
+function showDetail(docId){
+  const o = ordersSnapshot.find(x=>x.__docId === docId);
+  if(!o){ detail.innerHTML = '<div class="small">Not found</div>'; return; }
+  const itemsHtml = (o.items||[]).map(i=>`<div style="display:flex;justify-content:space-between"><div>${escapeHtml(i.name)} × ${i.qty}</div><div>₹${(Number(i.price)*i.qty).toFixed(2)}</div></div>`).join('');
+  detail.innerHTML = `
+    <div class="detail"><div style="font-weight:700">${o.id}</div>
+    <div class="small">Status: ${o.status||''}</div>
+    <div style="margin-top:8px"><strong>Delivery</strong><div class="small">${escapeHtml(o.delivery?.name||'')} • ${escapeHtml(o.delivery?.phone||'')}</div><div class="small">${escapeHtml(o.delivery?.address||'')} ${escapeHtml(o.delivery?.city||'')}</div></div>
+    <div style="margin-top:8px"><strong>Items</strong>${itemsHtml}</div>
+    <div style="margin-top:8px"><strong>Totals</strong><div class="small">Subtotal: ₹${(o.totals?.subtotal||0).toFixed(2)}</div><div class="small">GST: ₹${(o.totals?.tax||0).toFixed(2)}</div><div class="small">Grand: ₹${(o.totals?.grand||0).toFixed(2)}</div></div>
+    <div style="margin-top:8px"><strong>Screenshot</strong>${ o.paymentScreenshotUrl ? `<div style="margin-top:6px"><a href="${o.paymentScreenshotUrl}" target="_blank">Open screenshot</a></div>` : '<div class="small">No screenshot</div>' }</div>
+    <div style="margin-top:10px">
+      <button class="btn" onclick="updateStatus('${o.__docId}','paid')">Mark paid</button>
+      <button class="btn" onclick="updateStatus('${o.__docId}','shipped')">Mark shipped</button>
+      <button class="btn" onclick="updateStatus('${o.__docId}','rejected')">Reject</button>
+      <button class="btn danger" onclick="deleteOrder('${o.__docId}')">Clear Order</button>
+    </div>
+    </div>
+  `;
+}
+
+/* Update status */
+async function updateStatus(docId, status){
+  if(!currentUser){ alert('Sign in required'); return; }
+  try{
+    await updateDoc(doc(db, 'orders', docId), { status });
+    alert('Updated ' + status);
+  } catch(e){ alert('Update failed: ' + e.message); }
+}
+
+/* Delete order */
+async function deleteOrder(docId){
+  if(!currentUser){ alert('Sign in required'); return; }
+  if(!confirm('Are you sure you want to permanently delete this order?')) return;
+  try{
+    await deleteDoc(doc(db, 'orders', docId));
+    alert('Order deleted successfully.');
+  } catch(e){ alert('Failed to delete order: ' + e.message); }
+}
+
+/* Export CSV */
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const rows = [['orderId','createdAt','paymentMethod','name','phone','address','city','subtotal','tax','grand','status']];
+  ordersSnapshot.forEach(o=>{
+    rows.push([o.id||'', (o.createdAt && o.createdAt.toDate) ? o.createdAt.toDate().toLocaleString() : (o.createdAt||''), o.paymentMethod||'', o.delivery?.name||'', o.delivery?.phone||'', (o.delivery?.address||'') + ' ' + (o.delivery?.city||''), o.totals?.subtotal||0, o.totals?.tax||0, o.totals?.grand||0, o.status||'']);
+  });
+  const csv = rows.map(r=> r.map(c=> `"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type:'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'orders.csv'; a.click(); URL.revokeObjectURL(url);
+});
+
+/* Utils */
+function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]); }
+
+/* Filters */
+document.getElementById('filter').addEventListener('change', renderOrders);
+document.getElementById('search').addEventListener('input', renderOrders);
+
+/* Dark mode toggle */
+const themeToggle = document.getElementById('themeToggle');
+themeToggle.addEventListener('click', () => {
+  const current = document.body.dataset.theme;
+  const next = current === 'dark' ? '' : 'dark';
+  document.body.dataset.theme = next;
+  themeToggle.textContent = next === 'dark' ? '☀️' : '🌙';
+  localStorage.setItem('theme', next);
+});
+if (localStorage.getItem('theme') === 'dark') {
+  document.body.dataset.theme = 'dark';
+  themeToggle.textContent = '☀️';
+}
+</script>
+</body>
+
+</html>
