@@ -12,125 +12,132 @@
   --card-bg: #ffffff;
   --muted: #64748b;
   --border: #e2e8f0;
-  --shadow: 0 4px 12px rgba(2, 6, 23, 0.06);
+  --shadow: 0 6px 18px rgba(2, 6, 23, 0.06);
   --radius: 10px;
   --text: #0f172a;
+  --btn-height: 40px;
+  --gap: 12px;
 }
 [data-theme="dark"] {
-  --bg: #0f172a;
-  --card-bg: #1e293b;
-  --text: #010407;
-  --muted: #fcfcfc;
-  --border: #334155;
-  --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  --bg: #0b1220;
+  --card-bg: #0f172a;
+  --text: #e6eef6;
+  --muted: #cbd5e1;
+  --border: #213041;
+  --shadow: 0 6px 24px rgba(0,0,0,0.5);
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
 body {
-  font-family: Inter, system-ui, Arial;
+  font-family: Inter, system-ui, Arial, sans-serif;
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  transition: background 0.3s, color 0.3s;
+  transition: background 0.22s, color 0.22s;
+  -webkit-tap-highlight-color: transparent;
 }
 header {
-  padding: 16px 24px;
+  padding: 12px 16px;
   background: linear-gradient(90deg, #ecffef, #f0f9ff);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  display:flex; align-items:center; justify-content:space-between;
   border-bottom: 1px solid var(--border);
 }
 [data-theme="dark"] header {
-  background: linear-gradient(90deg, #0f172a, #1e293b);
-  border-color: var(--border);
+  background: linear-gradient(90deg, #07101a, #0b1726);
 }
 .header-title {
   color: var(--accent);
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
 }
 .container {
   max-width: 1100px;
-  margin: 24px auto;
-  padding: 0 16px;
+  margin: 18px auto;
+  padding: 0 14px 40px;
 }
 .controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin-bottom: 16px;
+  display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px;
 }
 input, select {
-  padding: 8px 10px;
-  border-radius: var(--radius);
+  padding: 9px 10px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--card-bg);
   color: var(--text);
+  min-height: var(--btn-height);
 }
 .btn {
   padding: 8px 12px;
-  border-radius: var(--radius);
+  border-radius: 10px;
   border: none;
   cursor: pointer;
   background: #e2e8f0;
   color: var(--text);
-  transition: background 0.2s, transform 0.1s;
+  transition: background 0.12s, transform 0.06s;
+  min-height: var(--btn-height);
+  display:inline-flex; align-items:center; gap:8px;
 }
 .btn:hover { background: #cbd5e1; transform: translateY(-1px); }
-.btn.primary {
-  background: var(--accent);
-  color: #fff;
-}
+.btn.primary { background: var(--accent); color: #fff; }
 .btn.primary:hover { background: var(--accent-hover); }
-.btn.danger {
-  background: #ef4444;
-  color: #fff;
-}
+.btn.danger { background: #ef4444; color: #fff; }
 .btn.danger:hover { background: #dc2626; }
 .card {
   background: var(--card-bg);
-  padding: 16px;
+  padding: 14px;
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  transition: background 0.3s, color 0.3s;
 }
 .list {
-  max-height: 68vh;
+  max-height: 66vh;
   overflow-y: auto;
 }
 .row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 8px;
-  border-bottom: 1px solid var(--border);
-  transition: background 0.2s;
+  display:flex; gap:12px; justify-content:space-between; align-items:center;
+  padding:10px; border-bottom:1px solid var(--border); transition:background 0.12s;
 }
-.row:hover { background: rgba(46, 189, 143, 0.06); }
+.row:hover { background: rgba(46,189,143,0.06); }
+.left {
+  display:flex; gap:12px; align-items:center; flex:1; min-width:0;
+}
 .thumb {
-  width: 72px;
-  height: 56px;
-  object-fit: cover;
-  border-radius: 8px;
-  background: var(--border);
+  width:72px; height:56px; object-fit:cover; border-radius:8px; background:var(--border);
+  flex-shrink:0;
 }
-.small {
-  font-size: 13px;
-  color: var(--muted);
+.meta { min-width:0; overflow:hidden; }
+.meta .title { font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.small { font-size:13px; color:var(--muted); }
+.actions { display:flex; gap:8px; align-items:center; flex-shrink:0; }
+.detail img { max-width:100%; border-radius:8px; display:block; margin-top:8px; }
+.theme-toggle { background:none; border:none; font-size:1.2rem; cursor:pointer; color:var(--muted); }
+.theme-toggle:hover { color:var(--accent); }
+
+/* Responsive behaviour */
+.grid-two { display:grid; grid-template-columns: 2fr 1fr; gap:14px; align-items:start; }
+@media (max-width:880px){
+  .grid-two { grid-template-columns: 1fr; }
+  .row { flex-direction:column; align-items:stretch; gap:8px; }
+  .actions { justify-content:space-between; }
+  .thumb { width:100%; height:140px; border-radius:8px; object-fit:cover; }
+  .controls { gap:6px; }
 }
-.detail img {
-  max-width: 100%;
-  border-radius: 8px;
+
+/* compact action icons */
+.icon-btn { padding:8px 10px; border-radius:8px; height:36px; min-width:48px; display:inline-flex; align-items:center; justify-content:center; }
+
+/* lightbox */
+.lightbox {
+  position:fixed; inset:0; background:rgba(0,0,0,0.7); display:none; align-items:center; justify-content:center; z-index:9999;
 }
-.theme-toggle {
-  background: none;
-  border: none;
-  font-size: 1.2rem;
-  cursor: pointer;
-  color: var(--muted);
+.lightbox img { max-width:95%; max-height:85%; border-radius:10px; box-shadow:0 8px 40px rgba(0,0,0,0.6); }
+.lightbox.show { display:flex; }
+
+/* mobile sticky footer for quick actions on small screens */
+@media (max-width:600px){
+  .mobile-actions {
+    position:fixed; left:0; right:0; bottom:12px; padding:8px 14px; display:flex; gap:8px; justify-content:center; z-index:1000;
+  }
+  .mobile-actions .btn { flex:1; }
 }
-.theme-toggle:hover { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -158,7 +165,7 @@ input, select {
     <div style="margin-left:auto" class="small">Admin access required.</div>
   </div>
 
-  <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px">
+  <div class="grid-two">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
         <strong>Orders (real-time)</strong>
@@ -174,11 +181,34 @@ input, select {
   </div>
 </div>
 
+<!-- lightbox for screenshot / photo preview -->
+<div id="lightbox" class="lightbox" onclick="hideLightbox()"><img id="lightboxImg" alt="preview" /></div>
+
+<!-- mobile quick actions container -->
+<div id="mobileActions" class="mobile-actions" style="display:none"></div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
 import { getFirestore, collection, query, orderBy, onSnapshot, updateDoc, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
 
+/* ---------- CONFIG ---------- */
+/* If customer's phone number is invalid/missing we fall back to this admin number.
+   Format: country code + number (no +). Example: '919999999999' for India. */
+const FALLBACK_WHATSAPP_NUMBER = '919999999999';
+
+/* Which status changes should trigger a WhatsApp message to the customer? */
+const STATUS_TRIGGERS = new Set(['paid','shipped','rejected','confirmed_cod']);
+
+/* Message templates by status. Use {orderId}, {status}, {name}, {phone}, {grand} placeholders. */
+const TEMPLATES = {
+  paid: `Hi {name}, your order {orderId} has been *confirmed & paid*. Thank you! Your total is ₹{grand}. We'll ship soon.`,
+  shipped: `Hi {name}, your order {orderId} has been *shipped*. Track soon. Total: ₹{grand}.`,
+  rejected: `Hi {name}, we are sorry — your order {orderId} has been *rejected*. Please contact us to resolve this.`,
+  confirmed_cod: `Hi {name}, your order {orderId} is confirmed (Cash on Delivery). Total: ₹{grand}.`
+};
+
+/* Your firebase config (unchanged) */
 const firebaseConfig = {
   apiKey: "AIzaSyBp2OlhOi8LD_s4bXrG_ynwvAo03CT7GDo",
   authDomain: "ecococo.firebaseapp.com",
@@ -189,44 +219,47 @@ const firebaseConfig = {
   measurementId: "G-H4Y86XQX4L"
 };
 
+/* ---------- FIREBASE init ---------- */
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+/* ---------- DOM refs ---------- */
 const signInBtn = document.getElementById('signInBtn');
 const userInfo = document.getElementById('userInfo');
 const ordersList = document.getElementById('ordersList');
 const detail = document.getElementById('detail');
 const counts = document.getElementById('counts');
+const mobileActions = document.getElementById('mobileActions');
 
 let currentUser = null;
 let ordersSnapshot = [];
+let unsub = null;
 
-/* Sign in/out */
-signInBtn.addEventListener('click', async ()=>{
+/* ---------- Auth ---------- */
+signInBtn.addEventListener('click', async ()=> {
   if(currentUser){ await signOut(auth); return; }
   const provider = new GoogleAuthProvider();
-  try{ await signInWithPopup(auth, provider); } catch(e){ alert('Sign-in failed: '+e.message); }
+  try { await signInWithPopup(auth, provider); } catch(e){ alert('Sign-in failed: '+e.message); }
 });
 
 onAuthStateChanged(auth, user => {
   currentUser = user;
-  if(user){ 
-    userInfo.textContent = user.displayName || user.email; 
-    signInBtn.textContent = 'Sign out'; 
-    startOrdersListener(); 
-  } else { 
-    userInfo.textContent = 'Not signed in'; 
-    signInBtn.textContent = 'Sign in with Google'; 
-    stopOrdersListener(); 
-    ordersList.innerHTML = '<div class="small">Sign in to see orders</div>'; 
-    detail.innerHTML = '<div class="small">Select an order</div>'; 
-    counts.textContent = '—'; 
+  if(user){
+    userInfo.textContent = user.displayName || user.email;
+    signInBtn.textContent = 'Sign out';
+    startOrdersListener();
+  } else {
+    userInfo.textContent = 'Not signed in';
+    signInBtn.textContent = 'Sign in with Google';
+    stopOrdersListener();
+    ordersList.innerHTML = '<div class="small">Sign in to see orders</div>';
+    detail.innerHTML = '<div class="small">Select an order</div>';
+    counts.textContent = '—';
   }
 });
 
-/* Firestore real-time listener */
-let unsub = null;
+/* ---------- Firestore real-time listener ---------- */
 function startOrdersListener(){
   if(unsub) return;
   const q = query(collection(db, 'orders'), orderBy('createdAt','desc'));
@@ -242,37 +275,40 @@ function startOrdersListener(){
 }
 function stopOrdersListener(){ if(unsub){ unsub(); unsub = null; } }
 
-/* Render orders */
+/* ---------- Render orders list ---------- */
 function renderOrders(){
   ordersList.innerHTML = '';
   const filter = document.getElementById('filter').value;
   const qText = (document.getElementById('search').value || '').toLowerCase();
   let shown = 0;
+  if(!ordersSnapshot.length){ ordersList.innerHTML = '<div class="small">No orders yet</div>'; counts.textContent = '0 orders'; return; }
+
   ordersSnapshot.forEach(o=>{
     if(filter && o.status !== filter) return;
     const hay = `${o.id||''} ${o.delivery?.name||''} ${o.delivery?.phone||''} ${o.delivery?.city||''}`.toLowerCase();
     if(qText && !hay.includes(qText)) return;
 
-    const row = document.createElement('div'); 
-    row.className='row';
-    const left = document.createElement('div'); 
-    left.style.display='flex'; 
-    left.style.gap='8px'; 
-    left.style.alignItems='center';
-    const img = document.createElement('img'); 
-    img.className='thumb'; 
-    img.alt='screenshot';
-    img.src = o.paymentScreenshotUrl || 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="140"><rect width="100%" height="100%" fill="#f3f4f6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#94a3b8" font-size="12">no image</text></svg>');
-    const meta = document.createElement('div'); 
-    meta.innerHTML = `<div style="font-weight:700">${o.id || ''} • ${o.paymentMethod||''}</div><div class="small">${o.delivery?.name||''} • ${o.delivery?.phone||''}</div><div class="small">${o.delivery?.city||''} • ${o.status||''}</div>`;
+    const row = document.createElement('div'); row.className='row';
+    const left = document.createElement('div'); left.className='left';
+    const img = document.createElement('img'); img.className='thumb'; img.alt='screenshot';
+    img.loading = 'lazy';
+    img.src = o.paymentScreenshotUrl || o.photoUrl || ('data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="140"><rect width="100%" height="100%" fill="#f3f4f6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#94a3b8" font-size="12">no image</text></svg>'));
+    img.onclick = ()=> openLightbox(img.src);
+
+    const meta = document.createElement('div'); meta.className='meta';
+    const title = document.createElement('div'); title.className='title'; title.textContent = `${o.id || ''} • ${o.paymentMethod||''}`;
+    const sub1 = document.createElement('div'); sub1.className='small'; sub1.textContent = `${o.delivery?.name||''} • ${o.delivery?.phone||''}`;
+    const sub2 = document.createElement('div'); sub2.className='small'; sub2.textContent = `${o.delivery?.city||''} • ${o.status||''}`;
+    meta.append(title, sub1, sub2);
+
     left.append(img, meta);
 
-    const actions = document.createElement('div');
-    const viewBtn = document.createElement('button'); viewBtn.className='btn'; viewBtn.textContent='View'; viewBtn.onclick = ()=> showDetail(o.__docId);
-    const markPaid = document.createElement('button'); markPaid.className='btn'; markPaid.textContent='Paid'; markPaid.onclick = ()=> updateStatus(o.__docId,'paid');
-    const markShipped = document.createElement('button'); markShipped.className='btn'; markShipped.textContent='Shipped'; markShipped.onclick = ()=> updateStatus(o.__docId,'shipped');
-    const reject = document.createElement('button'); reject.className='btn'; reject.textContent='Reject'; reject.onclick = ()=> updateStatus(o.__docId,'rejected');
-    const clearBtn = document.createElement('button'); clearBtn.className='btn danger'; clearBtn.textContent='Clear'; clearBtn.onclick = ()=> deleteOrder(o.__docId);
+    const actions = document.createElement('div'); actions.className='actions';
+    const viewBtn = document.createElement('button'); viewBtn.className='btn icon-btn'; viewBtn.title='View'; viewBtn.textContent='View'; viewBtn.onclick = ()=> showDetail(o.__docId);
+    const markPaid = document.createElement('button'); markPaid.className='btn icon-btn'; markPaid.title='Mark paid'; markPaid.textContent='Paid'; markPaid.onclick = ()=> updateStatus(o.__docId,'paid');
+    const markShipped = document.createElement('button'); markShipped.className='btn icon-btn'; markShipped.title='Mark shipped'; markShipped.textContent='Ship'; markShipped.onclick = ()=> updateStatus(o.__docId,'shipped');
+    const reject = document.createElement('button'); reject.className='btn icon-btn'; reject.title='Reject'; reject.textContent='Reject'; reject.onclick = ()=> updateStatus(o.__docId,'rejected');
+    const clearBtn = document.createElement('button'); clearBtn.className='btn danger icon-btn'; clearBtn.title='Clear order'; clearBtn.textContent='Clear'; clearBtn.onclick = ()=> deleteOrder(o.__docId);
     actions.append(viewBtn, markPaid, markShipped, reject, clearBtn);
 
     row.append(left, actions);
@@ -280,54 +316,141 @@ function renderOrders(){
     shown++;
   });
   counts.textContent = `${shown} orders`;
+  updateMobileActions();
 }
 
-/* Show order details */
+/* ---------- Show selected order detail ---------- */
 function showDetail(docId){
   const o = ordersSnapshot.find(x=>x.__docId === docId);
   if(!o){ detail.innerHTML = '<div class="small">Not found</div>'; return; }
-  const itemsHtml = (o.items||[]).map(i=>`<div style="display:flex;justify-content:space-between"><div>${escapeHtml(i.name)} × ${i.qty}</div><div>₹${(Number(i.price)*i.qty).toFixed(2)}</div></div>`).join('');
+
+  const createdAtStr = formatCreatedAt(o.createdAt);
+  const itemsHtml = (o.items||[]).map(i=>`<div style="display:flex;justify-content:space-between;margin-top:6px"><div style="max-width:70%">${escapeHtml(i.name)} × ${i.qty}</div><div>₹${(Number(i.price)*i.qty).toFixed(2)}</div></div>`).join('');
+  const paymentSection = o.paymentScreenshotUrl ? `<div style="margin-top:6px"><a href="${o.paymentScreenshotUrl}" target="_blank" rel="noopener">Open screenshot</a><div style="margin-top:8px"><img src="${o.paymentScreenshotUrl}" alt="payment screenshot" style="width:100%;border-radius:8px;cursor:pointer" onclick="openLightbox(this.src)" loading="lazy"></div></div>` : '<div class="small">No screenshot</div>';
+
+  // secondary whatsapp button to message buyer manually (buyer phone)
+  const buyerPhone = sanitizePhone((o.delivery?.phone||'').toString());
+  const buyerPhoneForLink = buyerPhone || FALLBACK_WHATSAPP_NUMBER;
+  const buyerMsg = encodeURIComponent(`Hi ${o.delivery?.name || ''}, regarding order ${o.id || ''} — status: ${o.status || ''}. Total: ₹${(o.totals?.grand||0).toFixed(2)}.`);
+  const waBuyerLink = `https://wa.me/${buyerPhoneForLink}?text=${buyerMsg}`;
+
   detail.innerHTML = `
-    <div class="detail"><div style="font-weight:700">${o.id}</div>
-    <div class="small">Status: ${o.status||''}</div>
-    <div style="margin-top:8px"><strong>Delivery</strong><div class="small">${escapeHtml(o.delivery?.name||'')} • ${escapeHtml(o.delivery?.phone||'')}</div><div class="small">${escapeHtml(o.delivery?.address||'')} ${escapeHtml(o.delivery?.city||'')}</div></div>
-    <div style="margin-top:8px"><strong>Items</strong>${itemsHtml}</div>
-    <div style="margin-top:8px"><strong>Totals</strong><div class="small">Subtotal: ₹${(o.totals?.subtotal||0).toFixed(2)}</div><div class="small">GST: ₹${(o.totals?.tax||0).toFixed(2)}</div><div class="small">Grand: ₹${(o.totals?.grand||0).toFixed(2)}</div></div>
-    <div style="margin-top:8px"><strong>Screenshot</strong>${ o.paymentScreenshotUrl ? `<div style="margin-top:6px"><a href="${o.paymentScreenshotUrl}" target="_blank">Open screenshot</a></div>` : '<div class="small">No screenshot</div>' }</div>
-    <div style="margin-top:10px">
-      <button class="btn" onclick="updateStatus('${o.__docId}','paid')">Mark paid</button>
-      <button class="btn" onclick="updateStatus('${o.__docId}','shipped')">Mark shipped</button>
-      <button class="btn" onclick="updateStatus('${o.__docId}','rejected')">Reject</button>
-      <button class="btn danger" onclick="deleteOrder('${o.__docId}')">Clear Order</button>
-    </div>
+    <div class="detail">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div style="font-weight:700">${escapeHtml(o.id || '')}</div>
+        <div class="small">${createdAtStr}</div>
+      </div>
+      <div class="small" style="margin-top:6px">Status: <strong>${o.status||''}</strong></div>
+
+      <div style="margin-top:10px"><strong>Delivery</strong>
+        <div class="small" style="margin-top:6px">${escapeHtml(o.delivery?.name||'')} • ${escapeHtml(o.delivery?.phone||'')}</div>
+        <div class="small">${escapeHtml(o.delivery?.address||'')} ${escapeHtml(o.delivery?.city||'')}</div>
+      </div>
+
+      <div style="margin-top:10px"><strong>Items</strong>${itemsHtml || '<div class="small" style="margin-top:6px">No items recorded</div>'}</div>
+
+      <div style="margin-top:10px"><strong>Totals</strong>
+        <div class="small" style="margin-top:6px">Subtotal: ₹${(o.totals?.subtotal||0).toFixed(2)}</div>
+        <div class="small">GST: ₹${(o.totals?.tax||0).toFixed(2)}</div>
+        <div class="small">Grand: ₹${(o.totals?.grand||0).toFixed(2)}</div>
+      </div>
+
+      <div style="margin-top:10px"><strong>Screenshot</strong>${paymentSection}</div>
+
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" onclick="updateStatus('${o.__docId}','paid')">Mark paid</button>
+        <button class="btn" onclick="updateStatus('${o.__docId}','shipped')">Mark shipped</button>
+        <button class="btn" onclick="updateStatus('${o.__docId}','rejected')">Reject</button>
+        <button class="btn danger" onclick="deleteOrder('${o.__docId}')">Clear Order</button>
+        <a class="btn primary" href="${waBuyerLink}" target="_blank" rel="noopener">WhatsApp — Message buyer</a>
+      </div>
     </div>
   `;
+
+  if(window.innerWidth <= 600){
+    mobileActions.style.display = 'flex';
+    mobileActions.innerHTML = '';
+    const wa = document.createElement('a'); wa.className='btn primary'; wa.href = waBuyerLink; wa.target='_blank'; wa.rel='noopener'; wa.textContent='WhatsApp Buyer';
+    const ship = document.createElement('button'); ship.className='btn'; ship.textContent='Ship'; ship.onclick = ()=> updateStatus(o.__docId,'shipped');
+    const paid = document.createElement('button'); paid.className='btn'; paid.textContent='Paid'; paid.onclick = ()=> updateStatus(o.__docId,'paid');
+    mobileActions.append(wa, paid, ship);
+  } else {
+    mobileActions.style.display = 'none';
+  }
 }
 
-/* Update status */
+/* ---------- Update status ---------- */
 async function updateStatus(docId, status){
   if(!currentUser){ alert('Sign in required'); return; }
+  // find order object first (so we can message the correct buyer after update)
+  const order = ordersSnapshot.find(x=>x.__docId === docId);
+  if(!order){ alert('Order not found'); return; }
+
   try{
     await updateDoc(doc(db, 'orders', docId), { status });
+    // optimistic UI: update local snapshot
+    const idx = ordersSnapshot.findIndex(x=>x.__docId===docId);
+    if(idx>-1){ ordersSnapshot[idx].status = status; renderOrders(); }
+    // open whatsapp to customer if status is in triggers
+    if(STATUS_TRIGGERS.has(status)){
+      sendWhatsAppToCustomer(order, status);
+    }
     alert('Updated ' + status);
   } catch(e){ alert('Update failed: ' + e.message); }
 }
 
-/* Delete order */
+/* ---------- Send WhatsApp (open wa.me link) ---------- */
+function sendWhatsAppToCustomer(order, status){
+  try{
+    // get buyer phone and sanitize
+    const rawPhone = (order.delivery?.phone || '').toString();
+    let phone = sanitizePhone(rawPhone);
+    if(!phone){ phone = FALLBACK_WHATSAPP_NUMBER; }
+
+    // choose template
+    const tpl = TEMPLATES[status] || `Hi {name}, your order {orderId} status is now {status}.`;
+    const message = tpl
+      .replace(/\{orderId\}/g, order.id || order.__docId || '')
+      .replace(/\{status\}/g, status)
+      .replace(/\{name\}/g, order.delivery?.name || '')
+      .replace(/\{phone\}/g, order.delivery?.phone || '')
+      .replace(/\{grand\}/g, (order.totals?.grand || 0).toFixed(2));
+
+    const encoded = encodeURIComponent(message);
+    const waUrl = `https://wa.me/${phone}?text=${encoded}`;
+
+    // open in new tab -- WhatsApp Web or app will handle it
+    window.open(waUrl, '_blank');
+  } catch(err){
+    console.error('Failed to open WhatsApp link', err);
+  }
+}
+
+/* ---------- Delete order ---------- */
 async function deleteOrder(docId){
   if(!currentUser){ alert('Sign in required'); return; }
   if(!confirm('Are you sure you want to permanently delete this order?')) return;
   try{
     await deleteDoc(doc(db, 'orders', docId));
+    // remove from local snapshot
+    ordersSnapshot = ordersSnapshot.filter(x=>x.__docId !== docId);
+    renderOrders();
+    detail.innerHTML = '<div class="small">Select an order</div>';
     alert('Order deleted successfully.');
   } catch(e){ alert('Failed to delete order: ' + e.message); }
 }
 
-/* Export CSV */
+/* ---------- Export CSV (current filter & search) ---------- */
 document.getElementById('exportBtn').addEventListener('click', ()=>{
-  const rows = [['orderId','createdAt','paymentMethod','name','phone','address','city','subtotal','tax','grand','status']];
+  const filter = document.getElementById('filter').value;
+  const qText = (document.getElementById('search').value || '').toLowerCase();
+  const rows = [['orderId','createdAt','paymentMethod','name','phone','address','city','subtotal','tax','grand','status','screenshot']];
   ordersSnapshot.forEach(o=>{
-    rows.push([o.id||'', (o.createdAt && o.createdAt.toDate) ? o.createdAt.toDate().toLocaleString() : (o.createdAt||''), o.paymentMethod||'', o.delivery?.name||'', o.delivery?.phone||'', (o.delivery?.address||'') + ' ' + (o.delivery?.city||''), o.totals?.subtotal||0, o.totals?.tax||0, o.totals?.grand||0, o.status||'']);
+    if(filter && o.status !== filter) return;
+    const hay = `${o.id||''} ${o.delivery?.name||''} ${o.delivery?.phone||''} ${o.delivery?.city||''}`.toLowerCase();
+    if(qText && !hay.includes(qText)) return;
+    const createdAtStr = formatCreatedAt(o.createdAt);
+    rows.push([o.id||'', createdAtStr, o.paymentMethod||'', o.delivery?.name||'', o.delivery?.phone||'', (o.delivery?.address||'') + ' ' + (o.delivery?.city||''), o.totals?.subtotal||0, o.totals?.tax||0, o.totals?.grand||0, o.status||'', o.paymentScreenshotUrl||'']);
   });
   const csv = rows.map(r=> r.map(c=> `"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
   const blob = new Blob([csv], { type:'text/csv' });
@@ -335,27 +458,76 @@ document.getElementById('exportBtn').addEventListener('click', ()=>{
   const a = document.createElement('a'); a.href = url; a.download = 'orders.csv'; a.click(); URL.revokeObjectURL(url);
 });
 
-/* Utils */
+/* ---------- Utils ---------- */
 function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]); }
+function formatCreatedAt(val){
+  try{
+    if(!val) return '';
+    if(typeof val.toDate === 'function') return val.toDate().toLocaleString();
+    if(typeof val === 'number') return new Date(val).toLocaleString();
+    return String(val);
+  } catch(e){ return String(val||''); }
+}
 
-/* Filters */
+/* sanitize phone number for wa.me (digits only, no +). If 10 digits assumed India -> prefix 91.
+   Modify this logic if you have international customers with different formats. */
+function sanitizePhone(raw){
+  if(!raw) return '';
+  const digits = raw.replace(/\D/g, '');
+  if(!digits) return '';
+  if(digits.length === 10) return '91' + digits; // assume India if plain 10-digit number
+  if(digits.startsWith('0') && digits.length > 10) return digits.replace(/^0+/, ''); // strip leading 0s
+  return digits; // if already contains country code
+}
+
+/* ---------- Lightbox for image preview ---------- */
+function openLightbox(src){
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightboxImg');
+  lbImg.src = src;
+  lb.classList.add('show');
+}
+function hideLightbox(){
+  const lb = document.getElementById('lightbox');
+  lb.classList.remove('show');
+  document.getElementById('lightboxImg').src = '';
+}
+window.hideLightbox = hideLightbox;
+
+/* ---------- Filters ---------- */
 document.getElementById('filter').addEventListener('change', renderOrders);
 document.getElementById('search').addEventListener('input', renderOrders);
 
-/* Dark mode toggle */
+/* ---------- Dark mode toggle (persist) ---------- */
 const themeToggle = document.getElementById('themeToggle');
 themeToggle.addEventListener('click', () => {
   const current = document.body.dataset.theme;
   const next = current === 'dark' ? '' : 'dark';
   document.body.dataset.theme = next;
   themeToggle.textContent = next === 'dark' ? '☀️' : '🌙';
-  localStorage.setItem('theme', next);
+  try { localStorage.setItem('theme', next); } catch(e){}
 });
 if (localStorage.getItem('theme') === 'dark') {
   document.body.dataset.theme = 'dark';
   themeToggle.textContent = '☀️';
 }
+
+/* ---------- Mobile quick action helper ---------- */
+function updateMobileActions(){
+  if(window.innerWidth <= 600){
+    mobileActions.style.display = 'flex';
+    if(!detail.querySelector('.detail')) {
+      mobileActions.innerHTML = '';
+      const sign = document.createElement('button'); sign.className='btn'; sign.textContent = currentUser ? 'Sign out' : 'Sign in'; sign.onclick = ()=> signInBtn.click();
+      const exp = document.createElement('button'); exp.className='btn'; exp.textContent = 'Export'; exp.onclick = ()=> document.getElementById('exportBtn').click();
+      mobileActions.append(sign, exp);
+    }
+  } else {
+    mobileActions.style.display = 'none';
+  }
+}
+window.addEventListener('resize', updateMobileActions);
+updateMobileActions();
 </script>
 </body>
-
 </html>
